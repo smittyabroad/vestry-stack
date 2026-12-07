@@ -1,0 +1,26 @@
+services:
+  vestry:
+    build: .
+    container_name: vestry
+    restart: unless-stopped
+    # Load all secrets from .env (ROOMS_SECRET, AUTH_SECRET, AUTH_TRUST_HOST,
+    # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET). Without this only DATA_DIR below
+    # would be set and Auth.js throws MissingSecret.
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+    volumes:
+      - vestry-data:/app/data
+    networks:
+      - tunnel-network
+
+volumes:
+  vestry-data:
+
+networks:
+  # Shared external network with the Cloudflare tunnel + the-joy-project nginx,
+  # so nginx can proxy joy-project.org/vestry -> http://vestry:3100
+  tunnel-network:
+    external: true
+    name: generated_default
